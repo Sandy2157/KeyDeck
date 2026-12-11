@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KeyDeck · Web 控制台</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--line:#e3e9f3;--text:#0f172a;--muted:#71809a;--accent:#2563eb;--accent2:#4f46e5;--ok:#059669;--warn:#d97706;--danger:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#eef5ff,#faf7ff 45%,#f4f7fb);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}
+.app{max-width:1120px;margin:0 auto;padding:18px 16px 90px}
+.header{display:flex;align-items:center;gap:12px;padding:8px 4px 18px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#4f46e5);display:grid;place-items:center;color:#fff;font-size:23px;box-shadow:0 8px 24px #2563eb35}
+.brand h1{font-size:21px;margin:0;line-height:1.1}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.pill{margin-left:auto;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}
+.pill.on{color:#047857;background:#ecfdf5;border-color:#a7f3d0}
+.tabs{display:flex;gap:6px;background:#fff;padding:5px;border:1px solid var(--line);border-radius:16px;margin-bottom:16px;position:sticky;top:8px;z-index:5}
+.tabs button{flex:1;border:0;background:transparent;padding:10px 4px;border-radius:11px;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--accent);box-shadow:0 4px 14px #0f172a10}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px #0f172a0a;contain:layout style}
+h2{font-size:16px;margin:0 0 6px}
+h3{font-size:13px;margin:0 0 10px;color:var(--muted);font-weight:600}
+p.hint{color:var(--muted);font-size:12.5px;line-height:1.6;margin:0 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.grow{flex:1 1 180px}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fbfdff;color:var(--text);outline:none}
+input:focus,textarea:focus{border-color:#93c5fd;box-shadow:0 0 0 3px #dbeafe}
+textarea{resize:vertical;min-height:120px;line-height:1.55}
+.btn{border:1px solid #dbe4f2;background:#fff;color:#334155;border-radius:11px;padding:9px 13px;font-weight:600;font-size:13px;cursor:pointer}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;color:#fff;box-shadow:0 6px 18px #2563eb30}
+.btn.ghost{background:#f7faff}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:default}
+.qr{width:180px;height:180px;background:#fff;border:1px solid var(--line);border-radius:14px;object-fit:contain}
+.code{font-size:30px;font-weight:800;letter-spacing:4px;color:var(--accent);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:13px;background:#fbfdff;cursor:pointer;text-align:left;position:relative;transition:border-color .15s,background .15s,transform .15s}
+.tile:hover{transform:translateY(-1px);border-color:#bfdbfe;background:#fff}
+.tile b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.tile.off{opacity:.45}
+.file{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef2f7}
+.file:last-child{border-bottom:0}
+.file span{flex:1;font-size:13px;word-break:break-all}
+.muted{color:var(--muted);font-size:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;opacity:0;transition:.2s;z-index:50;max-width:90%;box-shadow:0 12px 30px #0f172a40}
+.toast.show{opacity:1}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+@media(max-width:620px){.app{padding:10px 10px 80px}.header{padding-bottom:12px}.brand p{display:none}.qr{width:142px;height:142px}.code{font-size:26px}}
+.toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.login-mask{position:fixed;inset:0;background:linear-gradient(135deg,#eef5ff,#faf7ff);display:flex;align-items:center;justify-content:center;z-index:60;padding:20px}
+.login-card{width:100%;max-width:340px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 50px #0f172a14}
+.login-card h2{margin:0 0 8px}
+.login-card input{width:100%;font-size:22px;letter-spacing:6px;text-align:center;margin:12px 0;border:1px solid var(--line);border-radius:12px;padding:12px}
+.login-card .btn{width:100%}
+.login-card .err{color:var(--danger);font-size:12px;min-height:16px;margin:8px 0 0}
+@media(max-width:620px){.app{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">⚡</div>
+    <div class="brand"><h1>KeyDeck</h1><p>电脑快捷键中枢 · Web 控制台</p></div>
+    <div id="connPill" class="pill">未连接</div>
+  </div>
+
+  <div class="tabs">
+    <button data-tab="quick" class="on">快捷</button>
+    <button data-tab="text">文本</button>
+    <button data-tab="files">文件</button>
+  </div>
+
+  <section id="tab-quick">
+    <div class="card">
+      <h2>电脑快捷键</h2>
+      <p class="hint">点击即可远程触发电脑上的自定义快捷键。</p>
+      <div id="hotkeys" class="grid"><div class="empty">连接后显示</div></div>
+    </div>
+    <div class="card">
+      <h2>电脑应用标签</h2>
+      <p class="hint">点击远程打开电脑上的应用。</p>
+      <div id="apps" class="grid"><div class="empty">连接后显示</div></div>
+    </div>
+  </section>
+
+  <section id="tab-text" class="hidden">
+    <div class="card">
+      <h2>文本传输</h2>
+      <textarea id="text" placeholder="输入或粘贴文本..."></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="sendText">发送到电脑剪贴板</button>
+        <button class="btn" id="pasteText">粘贴到电脑当前窗口</button>
+        <button class="btn" id="getClip">读取电脑剪贴板</button>
+        <button class="btn" id="pullText">接收电脑文本</button>
+        <button class="btn" id="clearText">清空</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-files" class="hidden">
+    <div class="card">
+      <h2>WiFi 文件互传</h2>
+      <p class="hint">只显示本次网页会话与这台电脑之间的传输，不会列出电脑上的文件夹。</p>
+      <div class="row"><input id="fileInput" type="file" style="padding:8px"><button class="btn primary" id="uploadBtn">上传</button></div>
+    </div>
+    <div class="card">
+      <h2>传输记录</h2>
+      <div id="transferList"><div class="empty">还没有传输</div></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="clearTransfers">清空记录</button></div>
+    </div>
+  </section>
+</div>
+<div id="loginMask" class="login-mask hidden">
+  <div class="login-card">
+    <h2>连接这台电脑</h2>
+    <p class="hint">在电脑“互联”页查看 6 位配对码，输入后连接；电脑重启或重置配对后需要重新输入。</p>
+    <input id="loginCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 位配对码">
+    <button class="btn primary" id="loginBtn">连接</button>
+    <p class="err" id="loginError"></p>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+const session = (() => {
+  try { const k = 'keydeck_probe'; sessionStorage.setItem(k, '1'); sessionStorage.removeItem(k); return sessionStorage; }
+  catch (e) { const mem = {}; return { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } }; }
+})();
+const state = { ws: null, connected: false, token: session.getItem('keydeck_web_token') || '', hotkeys: [], apps: [], transfers: [], req: 0, textSeq: 0, tab: 'quick', pending: new Map(), manualClose: false, blocked: false, reconnectTimer: 0, reconnectAttempts: 0, lastMessage: Date.now() };
+const deviceId = (() => {
+  let v = null;
+  try { v = sessionStorage.getItem('keydeck_device'); } catch (e) {}
+  if (!v) { v = 'web-' + Math.random().toString(16).slice(2, 12); try { sessionStorage.setItem('keydeck_device', v); } catch (e) {} }
+  return v;
+})();
+function toast(text) { const el = $('#toast'); el.textContent = text; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2400); }
+function setConnected(on) { state.connected = on; const p = $('#connPill'); p.textContent = on ? '已连接' : '未连接'; p.classList.toggle('on', on); }
+function switchTab(name) { state.tab = name; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name)); document.querySelectorAll('section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + name)); }
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+function showLogin(message) {
+  $('#loginMask').classList.remove('hidden');
+  $('#loginError').textContent = message || '';
+  const pill = $('#connPill'); pill.textContent = '未登录'; pill.classList.remove('on');
+  if (state.ws) { try { state.ws.onclose = null; state.ws.close(); } catch (e) {} state.ws = null; }
+  state.manualClose = true;
+}
+function hideLogin() { $('#loginMask').classList.add('hidden'); $('#loginError').textContent = ''; }
+function clearToken() {
+  state.token = '';
+  try { session.removeItem('keydeck_web_token'); } catch (e) {}
+}
+function handleUnauthorized() {
+  clearToken();
+  showLogin('登录已失效，请重新输入配对码');
+}
+function authHeaders(extra) {
+  const headers = Object.assign({}, extra || {});
+  if (state.token) headers['X-Web-Token'] = state.token;
+  return headers;
+}
+function apiFetch(url, options) {
+  const opts = Object.assign({}, options || {});
+  opts.headers = authHeaders(opts.headers);
+  return fetch(url, opts).then(r => { if (r.status === 401) handleUnauthorized(); return r; });
+}
+async function login(code) {
+  $('#loginError').textContent = '';
+  const btn = $('#loginBtn'); btn.disabled = true;
+  try {
+    const r = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code || '' })
+    });
+    let j = {};
+    try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j.ok) { $('#loginError').textContent = j.error || '配对失败'; return; }
+    state.token = j.token;
+    try { session.setItem('keydeck_web_token', state.token); } catch (e) {}
+    state.manualClose = false;
+    hideLogin();
+    connect('');
+  } catch (e) {
+    $('#loginError').textContent = '无法连接电脑';
+  } finally {
+    btn.disabled = false;
+  }
+}
+$('#loginBtn').onclick = () => login($('#loginCode').value.trim());
+$('#loginCode').addEventListener('keydown', e => { if (e.key === 'Enter') login($('#loginCode').value.trim()); });
+$('#connPill').onclick = () => {
+  if (!state.token) { showLogin(); return; }
+  if (state.manualClose) { toast(state.blocked ? '电脑已断开此网页连接，请稍后刷新页面再试' : '电脑已断开此网页连接'); return; }
+  if (!state.ws) { state.reconnectAttempts = 0; connect(''); }
+};
+$('#connPill').title = '点按可重新连接';
+
+function send(obj) { if (!state.ws || state.ws.readyState !== 1) { toast('尚未连接电脑'); return Promise.reject(new Error('offline')); } obj.id = obj.id || ('w' + (++state.req)); return new Promise((resolve, reject) => { state.pending.set(obj.id, { resolve, reject }); state.ws.send(JSON.stringify(obj)); setTimeout(() => { if (state.pending.has(obj.id)) { state.pending.delete(obj.id); reject(new Error('timeout')); } }, 8000); }); }
+function connect(code) {
+  if (!state.token) { showLogin(); return; }
+  clearTimeout(state.reconnectTimer); state.reconnectTimer = 0;
+  if (state.ws) { try { state.ws.onclose = null; state.ws.close(); } catch (e) {} }
+  const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+  const ws = new WebSocket(proto + location.host + '/ws?token=' + encodeURIComponent(state.token));
+  state.ws = ws;
+  ws.onopen = () => {
+    state.reconnectAttempts = 0;
+    const pill = $('#connPill'); pill.textContent = '连接中…'; pill.classList.remove('on');
+    const hello = { type: 'hello', deviceId, deviceName: 'Web 控制台', appVersion: '1.0.0', platform: 'web' };
+    ws.send(JSON.stringify(hello));
+  };
+  ws.onmessage = ev => {
+    let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+    state.lastMessage = Date.now();
+    if (msg.type === 'hello_ok') {
+      state.reconnectAttempts = 0;
+      state.manualClose = false;
+      state.blocked = false;
+      state.hotkeys = msg.hotkeys || []; state.apps = msg.apps || [];
+      $('#connPill').title = (msg.serverName || '电脑') + ' · ' + (msg.port || '');
+      
+      setConnected(true); renderQuick(); toast('已连接 ' + (msg.serverName || '电脑')); switchTab('quick');
+      return;
+    }
+    if (msg.type === 'hello_err' || msg.type === 'hello_error') {
+      if (msg.reason === 'auth_required' || msg.reason === 'bad_token') {
+        clearToken();
+        showLogin(msg.message || '请重新输入配对码');
+        switchTab('quick');
+        return;
+      }
+      state.manualClose = true;
+      state.blocked = msg.reason === 'blocked';
+      toast(msg.message || '配对失败'); setConnected(false);
+      const pill = $('#connPill'); pill.textContent = '已断开'; pill.classList.remove('on');
+      switchTab('quick');
+      return;
+    }
+    if (msg.type === 'disconnect' || msg.type === 'server_stop') {
+      state.manualClose = true;
+      toast(msg.reason || '电脑已断开网页连接');
+      const pill = $('#connPill'); pill.textContent = '已断开'; pill.classList.remove('on');
+      return;
+    }
+    if (msg.type === 'file_offer') {
+      const url = typeof msg.url === 'string' && msg.url.indexOf('/download?') === 0 ? msg.url : '';
+      toast('电脑已发送文件：' + (msg.name || ''));
+      addTransfer('down', msg.name || '文件', msg.size || 0, true, url);
+      if (url) {
+        const a = document.createElement('a');
+        a.href = url; a.download = msg.name || '';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      switchTab('files');
+    }
+    if (msg.type === 'clip' || msg.type === 'clip_push') {
+      const input = $('#text');
+      if (document.activeElement === input) {
+        state.pendingText = msg.text || '';
+        toast('电脑发来文本，点“接收电脑文本”查看');
+      } else {
+        input.value = msg.text || '';
+        toast(msg.type === 'clip' ? '已读取电脑剪贴板' : '已收到电脑剪贴板');
+      }
+    }
+    if (msg.type === 'text') {
+      const input = $('#text');
+      if (document.activeElement === input) {
+        state.pendingText = msg.text || '';
+        toast('电脑发来文本，点“接收电脑文本”查看');
+        return;
+      }
+      input.value = msg.text || '';
+      switchTab('text');
+      toast('已收到电脑文本');
+    }
+    if (msg.type === 'apps') { state.apps = msg.apps || []; renderQuick(); return; }
+    if (msg.type === 'toast') toast(msg.text || '');
+    if (msg.type === 'app_error') toast(msg.text || '操作失败');
+    if (msg.type === 'ack' && state.pending.has(msg.id)) { const p = state.pending.get(msg.id); state.pending.delete(msg.id); msg.ok ? p.resolve(msg) : p.reject(new Error(msg.error || '失败')); }
+  };
+  ws.onclose = () => {
+    if (state.ws === ws) state.ws = null;
+    setConnected(false);
+    state.pending.forEach(p => { try { p.reject(new Error('连接已断开')); } catch (e) {} });
+    state.pending.clear();
+    if (!state.manualClose) scheduleReconnect();
+  };
+  ws.onerror = () => { setConnected(false); };
+}
+function scheduleReconnect() {
+  if (state.manualClose || document.hidden || state.reconnectTimer) return;
+  if (state.reconnectAttempts >= 6) { toast('自动重连失败，请刷新页面重试'); return; }
+  const delay = Math.min(8000, 800 * Math.pow(2, state.reconnectAttempts));
+  state.reconnectAttempts++;
+  state.reconnectTimer = setTimeout(() => { state.reconnectTimer = 0; if (!document.hidden && !state.manualClose) connect(''); }, delay);
+}
+function renderQuick() {
+  const hk = $('#hotkeys'); hk.innerHTML = '';
+  if (!state.hotkeys.length) hk.innerHTML = '<div class="empty">电脑端还没有快捷键</div>';
+  state.hotkeys.forEach(h => {
+    const b = document.createElement('button'); b.className = 'tile' + (h.enabled ? '' : ' off');
+    b.innerHTML = `<b>${esc(h.label || '快捷键')}</b><small>${esc(h.combo || '')}</small>`;
+    b.onclick = () => { if (!h.enabled) return toast('该快捷键已禁用'); send({ type: 'run_hotkey', hotkeyId: h.id }).then(() => toast('已触发 ' + h.label)).catch(e => toast(e.message)); };
+    hk.appendChild(b);
+  });
+  const apps = $('#apps'); apps.innerHTML = '';
+  if (!state.apps.length) apps.innerHTML = '<div class="empty">电脑端还没有应用标签</div>';
+  state.apps.forEach(a => {
+    const b = document.createElement('button'); b.className = 'tile'; b.innerHTML = `<b>${esc(a.label || '应用')}</b><small>打开应用</small>`;
+    b.onclick = () => send({ type: 'action', action: 'open_app_label', arg: a.label }).then(() => toast('已打开 ' + a.label)).catch(e => toast(e.message));
+    apps.appendChild(b);
+  });
+}
+function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function fmtSize(n) {
+  if (!n) return '';
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
+}
+function addTransfer(dir, name, size, ok, url) {
+  state.transfers.unshift({ dir, name, size, ok, url, time: Date.now() });
+  if (state.transfers.length > 100) state.transfers.length = 100;
+  renderTransfers();
+}
+function renderTransfers() {
+  const box = $('#transferList');
+  if (!box) return;
+  if (!state.transfers.length) { box.innerHTML = '<div class="empty">还没有传输</div>'; return; }
+  box.innerHTML = '';
+  state.transfers.forEach(t => {
+    const d = document.createElement('div');
+    d.className = 'file';
+    const dir = t.dir === 'down' ? '电脑 → 手机' : '手机 → 电脑';
+    const link = t.url ? `<a class="btn" href="${esc(t.url)}">下载</a>` : '';
+    d.innerHTML = `<span>${esc(dir)} · ${esc(t.name)} ${t.size ? '· ' + fmtSize(t.size) : ''}${t.ok ? '' : ' · 失败'}</span>${link}`;
+    box.appendChild(d);
+  });
+}
+function postText(text) {
+  return apiFetch('/api/text', { method: 'POST', body: text, headers: { 'Content-Type': 'text/plain;charset=UTF-8' } })
+    .then(r => r.json())
+    .then(j => { if (!j.ok) throw new Error(j.error || '发送失败'); });
+}
+$('#sendText').onclick = () => {
+  const text = $('#text').value;
+  send({ type: 'clip_set', text })
+    .then(() => toast('已发送到电脑剪贴板'))
+    .catch(e => {
+      const retry = !e || /offline|断开|timeout/i.test(e.message || '');
+      if (!retry) { toast('发送失败：' + (e.message || '未知错误')); return; }
+      postText(text)
+        .then(() => toast('已通过 HTTP 发送到电脑剪贴板'))
+        .catch(err => toast('发送失败：' + (err.message || '未知错误')));
+    });
+};
+$('#pasteText').onclick = () => send({ type: 'clip_set_paste', text: $('#text').value }).then(() => toast('已粘贴')).catch(e => toast(e.message));
+$('#getClip').onclick = () => send({ type: 'clip_get' }).catch(e => toast(e.message));
+$('#pullText').onclick = () => {
+  if (state.pendingText !== undefined && state.pendingText !== null) {
+    $('#text').value = state.pendingText;
+    state.pendingText = null;
+    switchTab('text');
+    toast('已显示电脑发来的文本');
+    return;
+  }
+  pollText(true);
+};
+async function pollText(force) {
+  try {
+    const r = await apiFetch('/api/text', { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    const input = $('#text');
+    const focused = document.activeElement === input;
+    if (force || (j.seq && j.seq !== state.textSeq)) {
+      state.textSeq = j.seq;
+      if (force || !focused) {
+        input.value = j.text || '';
+        state.pendingText = null;
+        if (force || state.tab !== 'text') switchTab('text');
+        toast('已收到电脑文本');
+      }
+    }
+  } catch (e) {
+    if (force) toast('读取电脑文本失败');
+  }
+}
+setInterval(pollText, 1500);
+$('#clearText').onclick = () => { $('#text').value = ''; };
+$('#clearTransfers').onclick = () => { state.transfers = []; renderTransfers(); };
+$('#uploadBtn').onclick = () => { const f = $('#fileInput').files[0]; if (!f) return toast('请选择文件'); uploadFile(f); };
+function uploadFile(f) {
+  const btn = $('#uploadBtn');
+  if (btn.disabled) return;
+  const url = '/upload?name=' + encodeURIComponent(f.name);
+  const reset = () => { btn.disabled = false; btn.textContent = '上传'; };
+  const fail = text => { reset(); addTransfer('up', f.name, f.size, false); toast('上传失败：' + text); };
+  btn.disabled = true; btn.textContent = '上传中…';
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', url, true);
+  xhr.timeout = 120000;
+  xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+  if (state.token) xhr.setRequestHeader('X-Web-Token', state.token);
+  xhr.upload.onprogress = e => { if (e.lengthComputable) btn.textContent = Math.round(e.loaded * 100 / e.total) + '%'; };
+  xhr.onload = () => {
+    let j = null;
+    try { j = JSON.parse(xhr.responseText || '{}'); } catch (e) { return fail('返回格式错误'); }
+    if (!j.ok) return fail(j.error || '未知错误');
+    reset(); toast('已上传 ' + j.name); $('#fileInput').value = ''; addTransfer('up', j.name, f.size, true);
+  };
+  xhr.onerror = () => fail('浏览器无法连接电脑');
+  xhr.ontimeout = () => fail('上传超时');
+  xhr.send(f);
+}
+function bootstrap() {
+  // The QR only opens this page now; the pairing code must be entered by hand
+  // so scanning alone cannot authenticate a browser.
+  if (state.token) connect(''); else showLogin();
+}
+bootstrap();
+function resume() {
+  if (!state.token) { showLogin(); return; }
+  if (state.manualClose) return;
+  if (!state.ws || state.ws.readyState > 1) connect('');
+  else if (state.ws.readyState === 1) try { state.ws.send(JSON.stringify({ type: 'ping', t: Date.now() })); } catch (e) {}
+}
+window.addEventListener('pageshow', resume);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { resume(); pollText(false); } });
+setInterval(() => {
+  if (!state.ws || state.manualClose) return;
+  if (state.ws.readyState === 1) {
+    if (Date.now() - state.lastMessage > 12000) { try { state.ws.close(); } catch (e) {} return; }
+    try { state.ws.send(JSON.stringify({ type: 'ping', t: Date.now() })); } catch (e) {}
+  }
+}, 5000);
+</script>
+</body>
+</html>

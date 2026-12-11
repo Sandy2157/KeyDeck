@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KeyDeck</string>
+    <string name="channel_name">KeyDeck 连接</string>
+    <string name="channel_desc">保持与电脑的连接</string>
+    <string name="service_title">KeyDeck</string>
+    <string name="service_connecting">正在连接电脑…</string>
+    <string name="service_connected">已连接</string>
+    <string name="service_disconnected">未连接</string>
+</resources>
